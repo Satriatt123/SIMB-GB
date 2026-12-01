@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MapContainer, TileLayer, Marker, Circle } from 'react-leaflet';
@@ -73,9 +73,16 @@ function MiniVolcanoChamber({ warnaStatus }) {
       {/* Smoke Particles */}
       <group ref={smokeGroup}>
         {Array.from({ length: 12 }).map((_, i) => (
-          <mesh key={i} position={[(Math.random() - 0.5) * 0.3, 0.7 + i * 0.08, (Math.random() - 0.5) * 0.3]}>
-            <sphereGeometry args={[0.08 + Math.random() * 0.06, 8, 8]} />
-            <meshBasicMaterial color="#7a7e80" transparent opacity={0.3} />
+          <mesh
+            key={i}
+            position={[
+              (((i * 37) % 10) / 10 - 0.5) * 0.25,
+              0.7 + i * 0.08,
+              (((i * 53) % 10) / 10 - 0.5) * 0.25,
+            ]}
+          >
+            <sphereGeometry args={[0.07 + (i % 3) * 0.02, 8, 8]} />
+            <meshBasicMaterial color="#7a7e80" transparent opacity={0.28} />
           </mesh>
         ))}
       </group>
@@ -166,7 +173,18 @@ export default function GunungDetail() {
         description={`Status ${gunung.status}. Data dari laporan pemantauan PVMBG.`}
       />
 
-      <main className="simb mx-auto max-w-[1920px] bg-[#1c2226] px-6 py-16 text-[#dcd9d0] lg:px-12 lg:py-24 xl:px-16">
+      <main className="simb mx-auto max-w-[1920px] bg-[#0F172A] px-6 py-10 text-[#dcd9d0] lg:px-12 lg:py-16 xl:px-16">
+        <div className="mb-8">
+          <Link
+            to="/peta"
+            data-testid="back-to-peta-btn"
+            className={`inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#162032] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-100 hover:border-slate-500 hover:bg-slate-800 transition-colors ${focusRing}`}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Kembali ke Peta KRB</span>
+          </Link>
+        </div>
+
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <motion.section {...reveal()}>
             <div aria-hidden="true" className="mb-4 h-px w-8" style={{ background: gunung.warna }} />
