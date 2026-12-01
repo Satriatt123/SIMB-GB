@@ -893,7 +893,7 @@ function StratovolcanoMesh({ level, crossSection }) {
     () => ({
       uTime: { value: 0 },
       uLevel: { value: level },
-      uLavaIntensity: { value: level >= 4 ? 1.0 : level === 3 ? 0.26 : 0.0 },
+      uLavaIntensity: { value: level >= 4 ? 1.0 : 0.0 },
     }),
     []
   );
@@ -960,7 +960,8 @@ function StratovolcanoMesh({ level, crossSection }) {
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    const lavaTarget = level >= 4 ? 1.0 : level === 3 ? 0.26 : 0.0;
+    // Flowing valley lava rivers strictly reserved for Level IV (Awas); Level I-III show crater glow only
+    const lavaTarget = level >= 4 ? 1.0 : 0.0;
 
     if (volcanoMatRef.current?.uniforms) {
       volcanoMatRef.current.uniforms.uTime.value = t;
@@ -1082,16 +1083,18 @@ function StratovolcanoMesh({ level, crossSection }) {
           <LabelSprite
             text="Dapur Magma (850-1100°C)"
             position={[1.28, 0.36, 0.72]}
-            borderColor="#EF4444"
-            textColor="#FCA5A5"
-            scaleFactor={0.92}
+            borderColor="#991B1B"
+            textColor="#F8FAFC"
+            bgColor="#0F172A"
+            scaleFactor={0.88}
           />
           <LabelSprite
             text="Saluran Magma Utama"
             position={[0.72, 1.48, 0.65]}
-            borderColor="#F59E0B"
-            textColor="#FDE68A"
-            scaleFactor={0.88}
+            borderColor="#92400E"
+            textColor="#E2E8F0"
+            bgColor="#0F172A"
+            scaleFactor={0.85}
           />
         </group>
       )}
@@ -1189,9 +1192,9 @@ function KrbHazardRings({ krbZones, showKrb }) {
   const scaleKm = (km) => 3.05 + (km / maxKm) * 1.55;
 
   const rings = [
-    { label: `KRB III (${krbZones.krb3Km} km)`, radius: scaleKm(krbZones.krb3Km), color: '#EF4444', angle: -0.25 },
-    { label: `KRB II (${krbZones.krb2Km} km)`, radius: scaleKm(krbZones.krb2Km), color: '#F59E0B', angle: 0.42 },
-    { label: `KRB I (${krbZones.krb1Km} km)`, radius: scaleKm(krbZones.krb1Km), color: '#FBBF24', angle: 1.05 },
+    { label: `KRB III (${krbZones.krb3Km} km)`, radius: scaleKm(krbZones.krb3Km), color: '#DC2626', border: '#7F1D1D', angle: -0.25 },
+    { label: `KRB II (${krbZones.krb2Km} km)`, radius: scaleKm(krbZones.krb2Km), color: '#D97706', border: '#78350F', angle: 0.42 },
+    { label: `KRB I (${krbZones.krb1Km} km)`, radius: scaleKm(krbZones.krb1Km), color: '#CA8A04', border: '#713F12', angle: 1.05 },
   ];
 
   return (
@@ -1199,15 +1202,16 @@ function KrbHazardRings({ krbZones, showKrb }) {
       {rings.map((ring) => (
         <group key={ring.label}>
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[ring.radius - 0.032, ring.radius, 80]} />
-            <meshBasicMaterial color={ring.color} transparent opacity={0.8} side={THREE.DoubleSide} />
+            <ringGeometry args={[ring.radius - 0.028, ring.radius, 80]} />
+            <meshBasicMaterial color={ring.color} transparent opacity={0.68} side={THREE.DoubleSide} />
           </mesh>
           <LabelSprite
             text={ring.label}
             position={[Math.cos(ring.angle) * ring.radius, 0.2, Math.sin(ring.angle) * ring.radius]}
-            borderColor={ring.color}
-            textColor={ring.color}
-            scaleFactor={0.88}
+            borderColor={ring.border}
+            textColor="#CBD5E1"
+            bgColor="#0F172A"
+            scaleFactor={0.84}
           />
         </group>
       ))}
@@ -1288,10 +1292,10 @@ function ShelterBeacons({ shelters, selectedShelterId, onSelectShelter, showShel
             <LabelSprite
               text={`Posko: ${shortName}`}
               position={[x, 0.62, z]}
-              borderColor={isSelected ? '#34D399' : '#10B981'}
-              textColor={isSelected ? '#0F172A' : '#34D399'}
-              bgColor={isSelected ? '#10B981' : '#0F172A'}
-              scaleFactor={0.86}
+              borderColor={isSelected ? '#10B981' : '#334155'}
+              textColor={isSelected ? '#F8FAFC' : '#CBD5E1'}
+              bgColor={isSelected ? '#065F46' : '#0F172A'}
+              scaleFactor={0.84}
               onClick={() => onSelectShelter?.(shelter.id)}
             />
           </group>
@@ -1313,13 +1317,14 @@ function WindVectorIndicator({ windAsh }) {
 
   return (
     <group>
-      <Line points={[start, end]} color="#F59E0B" lineWidth={1.8} />
+      <Line points={[start, end]} color="#94A3B8" lineWidth={1.5} />
       <LabelSprite
         text={`Abu -> ${windAsh.ashSpreadDirectionCompass} (${windAsh.windSpeedKmh} km/j)`}
         position={[labelX, 3.2, labelZ]}
-        borderColor="#F59E0B"
-        textColor="#FBBF24"
-        scaleFactor={0.86}
+        borderColor="#475569"
+        textColor="#CBD5E1"
+        bgColor="#0F172A"
+        scaleFactor={0.84}
       />
     </group>
   );
@@ -1444,21 +1449,22 @@ export default function VolcanoScene({
         </div>
       )}
 
-      {/* Bottom-Left Interactive 3D Controls HUD */}
-      <div className="absolute bottom-4 left-4 z-10 flex flex-wrap items-center gap-2">
+      {/* Bottom-Left Interactive 3D Controls HUD — Calm Industrial */}
+      <div className="absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-2">
         <button
           type="button"
           data-testid="toggle-cross-section"
           onClick={onToggleCrossSection}
           aria-pressed={crossSection}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer backdrop-blur-md ${
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer backdrop-blur-md ${
             crossSection
-              ? 'border-[#EF4444] bg-[#EF4444]/20 text-white'
-              : 'border-slate-700 bg-[#0F172A]/85 text-slate-200 hover:border-slate-500'
+              ? 'border-slate-400 bg-slate-800/95 text-white'
+              : 'border-slate-700/80 bg-[#0F172A]/88 text-slate-300 hover:border-slate-500 hover:text-white'
           }`}
         >
-          <Layers className="w-3.5 h-3.5 text-[#F59E0B]" />
+          <Layers className="w-3.5 h-3.5 text-slate-400" />
           <span>{crossSection ? 'Tutup Potongan Magma' : 'Potong Lapisan Magma'}</span>
+          {crossSection && <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />}
         </button>
 
         <button
@@ -1466,14 +1472,15 @@ export default function VolcanoScene({
           data-testid="toggle-krb-rings"
           onClick={onToggleKrb}
           aria-pressed={showKrb}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer backdrop-blur-md ${
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer backdrop-blur-md ${
             showKrb
-              ? 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#FBBF24]'
-              : 'border-slate-700 bg-[#0F172A]/85 text-slate-300 hover:border-slate-500'
+              ? 'border-slate-500 bg-slate-800/90 text-slate-100'
+              : 'border-slate-700/80 bg-[#0F172A]/88 text-slate-400 hover:border-slate-500 hover:text-slate-200'
           }`}
         >
-          <ShieldAlert className="w-3.5 h-3.5" />
+          <ShieldAlert className="w-3.5 h-3.5 text-slate-400" />
           <span>Radius KRB</span>
+          {showKrb && <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />}
         </button>
 
         <button
@@ -1481,14 +1488,15 @@ export default function VolcanoScene({
           data-testid="toggle-shelters-3d"
           onClick={onToggleShelters}
           aria-pressed={showShelters}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer backdrop-blur-md ${
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer backdrop-blur-md ${
             showShelters
-              ? 'border-[#10B981] bg-[#10B981]/15 text-[#34D399]'
-              : 'border-slate-700 bg-[#0F172A]/85 text-slate-300 hover:border-slate-500'
+              ? 'border-slate-500 bg-slate-800/90 text-slate-100'
+              : 'border-slate-700/80 bg-[#0F172A]/88 text-slate-400 hover:border-slate-500 hover:text-slate-200'
           }`}
         >
-          <Compass className="w-3.5 h-3.5" />
+          <Compass className="w-3.5 h-3.5 text-slate-400" />
           <span>Rute & Posko</span>
+          {showShelters && <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />}
         </button>
 
         <button
@@ -1496,7 +1504,7 @@ export default function VolcanoScene({
           onClick={resetCamera}
           data-testid="reset-camera-btn"
           title="Reset sudut kamera 3D"
-          className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-[#0F172A]/85 p-2 text-slate-300 hover:text-white hover:border-slate-500 transition-colors cursor-pointer backdrop-blur-md"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-700/80 bg-[#0F172A]/88 p-2 text-slate-300 hover:text-white hover:border-slate-500 transition-colors cursor-pointer backdrop-blur-md"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>

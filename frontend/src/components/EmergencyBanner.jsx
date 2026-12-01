@@ -1,78 +1,100 @@
 import React from 'react';
-import { AlertOctagon, PhoneCall, ArrowUpRight, Radio } from 'lucide-react';
+import { PhoneCall, Radio } from 'lucide-react';
+import { resolveLevelNumber } from './StatusBadge.jsx';
 
-export default function EmergencyBanner({
-  awasVolcanoes = [],
-  selectedVolcanoId,
-  onSelectVolcano,
-}) {
-  if (!awasVolcanoes || awasVolcanoes.length === 0) return null;
+const LEVEL_BANNER_META = {
+  4: {
+    rail: 'bg-[#EF4444]',
+    bg: 'bg-[#EF4444]/10 border-[#EF4444]/35',
+    dot: 'bg-[#EF4444]',
+    codeText: 'text-red-300',
+    directive: (v) => `Radius bahaya ${v.hazardRadiusKm} km wajib dikosongkan segera.`,
+  },
+  3: {
+    rail: 'bg-[#F59E0B]',
+    bg: 'bg-[#111827] border-slate-800',
+    dot: 'bg-[#F59E0B]',
+    codeText: 'text-amber-300',
+    directive: (v) => `Siapkan evakuasi di luar radius bahaya ${v.hazardRadiusKm} km.`,
+  },
+  2: {
+    rail: 'bg-[#EAB308]',
+    bg: 'bg-[#111827] border-slate-800',
+    dot: 'bg-[#EAB308]',
+    codeText: 'text-yellow-300',
+    directive: (v) => `Waspada kawah aktif, patuhi batas aman ${v.hazardRadiusKm} km.`,
+  },
+  1: {
+    rail: 'bg-[#10B981]',
+    bg: 'bg-[#111827] border-slate-800',
+    dot: 'bg-[#10B981]',
+    codeText: 'text-emerald-300',
+    directive: (v) => `Aktivitas landai. Batas aman kawah ${v.hazardRadiusKm} km.`,
+  },
+};
 
-  const primary = awasVolcanoes[0];
-  const isViewingPrimary = selectedVolcanoId === primary.id;
+export default function EmergencyBanner({ volcano }) {
+  if (!volcano) return null;
+
+  const level = resolveLevelNumber(volcano.level);
+  const meta = LEVEL_BANNER_META[level] || LEVEL_BANNER_META[1];
+  const isAwas = level === 4;
 
   return (
     <div
-      role="alert"
+      role={isAwas ? 'alert' : 'status'}
       data-testid="emergency-banner"
-      className="relative overflow-hidden border-b border-[#EF4444]/60 bg-[#EF4444]/15 text-[#F8FAFC]"
+      data-volcano-id={volcano.id}
+      data-level={level}
+      className={`relative border-b text-[#F8FAFC] transition-colors ${meta.bg}`}
     >
-      {/* Subtle animated red pulse rail */}
-      <div className="absolute inset-y-0 left-0 w-1 bg-[#EF4444] animate-pulse" aria-hidden="true" />
+      {/* Functional left indicator rail */}
+      <div
+        className={`absolute inset-y-0 left-0 w-1 ${meta.rail} ${isAwas ? 'animate-pulse' : ''}`}
+        aria-hidden="true"
+      />
 
-      <div className="max-w-[1920px] mx-auto px-4 lg:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <span className="relative flex h-3 w-3 shrink-0 mt-1 sm:mt-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EF4444] opacity-80" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-[#EF4444]" />
+      <div className="max-w-[1920px] mx-auto px-4 lg:px-6 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            {isAwas && (
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-70 ${meta.dot}`} />
+            )}
+            <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${meta.dot}`} />
           </span>
 
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-              <span className="inline-flex items-center gap-1 rounded bg-[#EF4444] px-1.5 py-0.5 font-telemetry text-[11px] font-bold text-white">
-                <AlertOctagon className="w-3 h-3" />
-                AWAS • LEVEL IV
-              </span>
-              <span className="font-semibold text-white truncate">
-                {primary.name} ({primary.province})
-              </span>
-              <span className="text-slate-300 text-xs hidden md:inline">
-                — Radius bahaya {primary.hazardRadiusKm} km wajib dikosongkan segera.
-              </span>
-              {awasVolcanoes.length > 1 && (
-                <span className="text-xs font-telemetry text-red-300">
-                  +{awasVolcanoes.length - 1} gunung lain berstatus Awas
-                </span>
-              )}
-            </div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm min-w-0">
+            <span className={`font-telemetry font-semibold tracking-tight ${meta.codeText}`}>
+              {volcano.levelLabel?.toUpperCase()} • {volcano.levelCode}
+            </span>
+            <span className="text-slate-600 hidden sm:inline">|</span>
+            <span className="font-semibold text-white truncate" data-testid="banner-volcano-name">
+              Gunung {volcano.name} ({volcano.province})
+            </span>
+            <span className="text-slate-400 text-xs hidden md:inline truncate">
+              — {meta.directive(volcano)}
+            </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {!isViewingPrimary && onSelectVolcano && (
-            <button
-              type="button"
-              onClick={() => onSelectVolcano(primary.id)}
-              className="inline-flex items-center gap-1 rounded border border-[#EF4444]/60 bg-[#0F172A]/80 px-2.5 py-1 text-xs font-semibold text-red-200 hover:bg-[#EF4444]/25 transition-colors cursor-pointer"
-            >
-              <span>Fokuskan 3D</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
-          )}
-
+        <div className="flex items-center gap-2 shrink-0">
           <a
             href="tel:117"
-            className="inline-flex items-center gap-1.5 rounded bg-[#EF4444] px-2.5 py-1 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
+            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
+              isAwas
+                ? 'border-[#EF4444]/60 bg-[#EF4444] text-white hover:bg-red-600'
+                : 'border-slate-700 bg-slate-900/80 text-slate-200 hover:border-slate-500'
+            }`}
           >
             <PhoneCall className="w-3.5 h-3.5" />
-            <span>Pusdalops BPBD 117</span>
+            <span>BPBD 117</span>
           </a>
 
           <a
             href="tel:115"
-            className="inline-flex items-center gap-1.5 rounded border border-slate-600 bg-[#0F172A]/90 px-2.5 py-1 text-xs font-semibold text-slate-100 hover:border-red-400 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-slate-500 transition-colors"
           >
-            <Radio className="w-3.5 h-3.5 text-[#EF4444]" />
+            <Radio className="w-3.5 h-3.5 text-slate-400" />
             <span>SAR 115</span>
           </a>
         </div>

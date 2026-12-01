@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { BrowserRouter, Routes, Route, Link, NavLink, useLocation } from 'react-router-dom';
+import { PanelRightOpen } from 'lucide-react';
 import Beranda from './pages/Beranda.jsx';
 import PetaKRB from './pages/PetaKRB.jsx';
 import PusatMitigasi from './pages/PusatMitigasi.jsx';
@@ -80,36 +81,27 @@ function Nav() {
         </button>
       </nav>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="menu-mobile"
-            key="mobile-menu"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="overflow-hidden md:hidden bg-[#0F172A] border-b border-slate-800"
-          >
-            <div className="px-4 pb-4 flex flex-col">
-              {NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `py-3 text-sm font-medium border-b border-slate-800/80 ${
-                      isActive ? 'text-white border-l-2 border-l-[#EF4444] pl-3' : 'text-slate-300'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div
+          id="menu-mobile"
+          className="md:hidden bg-[#0F172A] border-b border-slate-800 px-4 pb-4 flex flex-col"
+        >
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `py-3 text-sm font-medium border-b border-slate-800/80 ${
+                  isActive ? 'text-white border-l-2 border-l-[#EF4444] pl-3' : 'text-slate-300'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+      )}
     </header>
   );
 }
@@ -119,9 +111,26 @@ function LayoutShell() {
   const reduce = useReducedMotion();
   const isWorkspace = location.pathname === '/';
 
+  // Lifted parent state for the Telemetry & Info Panel
+  const [isPanelOpen, setIsPanelOpen] = useState(true);
+
   return (
     <div className="min-h-screen bg-[#0F172A] text-[#F8FAFC] flex flex-col">
       <Nav />
+
+      {/* Floating Reopen Trigger rendered outside the collapsible panel at z-50 */}
+      {isWorkspace && !isPanelOpen && (
+        <button
+          type="button"
+          data-testid="reopen-drawer-floating-btn"
+          onClick={() => setIsPanelOpen(true)}
+          className="fixed top-[224px] sm:top-[152px] right-4 z-50 bg-slate-800/95 text-white px-3.5 py-2 rounded-lg shadow-lg border border-slate-600 hover:bg-slate-700 transition-all flex items-center gap-2 text-xs font-semibold cursor-pointer backdrop-blur-md"
+        >
+          <PanelRightOpen className="w-4 h-4 text-slate-200" />
+          <span>Buka Panel Telemetri</span>
+        </button>
+      )}
+
       <main className="flex-1">
         <motion.div
           key={location.pathname}
@@ -130,7 +139,15 @@ function LayoutShell() {
           transition={{ duration: reduce ? 0 : 0.16 }}
         >
           <Routes location={location}>
-            <Route path="/" element={<Beranda />} />
+            <Route
+              path="/"
+              element={
+                <Beranda
+                  isPanelOpen={isPanelOpen}
+                  setIsPanelOpen={setIsPanelOpen}
+                />
+              }
+            />
             <Route path="/ensiklo" element={<Ensiklo />} />
             <Route path="/peta" element={<PetaKRB />} />
             <Route path="/gunung/:id" element={<GunungDetail />} />

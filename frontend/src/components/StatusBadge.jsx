@@ -4,38 +4,30 @@ const LEVEL_STYLES = {
   1: {
     code: 'Level I',
     label: 'Normal',
-    bg: 'bg-[#10B981]/12',
-    border: 'border-[#10B981]/40',
-    text: 'text-[#34D399]',
     dot: 'bg-[#10B981]',
-    ring: 'ring-[#10B981]/30',
+    text: 'text-slate-200',
+    border: 'border-slate-700/80',
   },
   2: {
     code: 'Level II',
     label: 'Waspada',
-    bg: 'bg-[#F59E0B]/10',
-    border: 'border-[#F59E0B]/40',
-    text: 'text-[#FBBF24]',
-    dot: 'bg-[#F59E0B]',
-    ring: 'ring-[#F59E0B]/30',
+    dot: 'bg-[#EAB308]',
+    text: 'text-slate-100',
+    border: 'border-slate-700/80',
   },
   3: {
     code: 'Level III',
     label: 'Siaga',
-    bg: 'bg-[#F59E0B]/18',
-    border: 'border-[#F59E0B]/60',
-    text: 'text-[#F59E0B]',
     dot: 'bg-[#F59E0B]',
-    ring: 'ring-[#F59E0B]/40',
+    text: 'text-slate-100',
+    border: 'border-[#F59E0B]/35',
   },
   4: {
     code: 'Level IV',
     label: 'Awas',
-    bg: 'bg-[#EF4444]/16',
-    border: 'border-[#EF4444]/70',
-    text: 'text-[#F87171]',
     dot: 'bg-[#EF4444]',
-    ring: 'ring-[#EF4444]/50',
+    text: 'text-red-100',
+    border: 'border-[#EF4444]/45',
   },
 };
 
@@ -63,26 +55,24 @@ export default function StatusBadge({
     size === 'sm'
       ? 'px-2 py-0.5 text-xs gap-1.5'
       : size === 'lg'
-        ? 'px-3.5 py-1.5 text-sm gap-2'
-        : 'px-2.5 py-1 text-xs gap-2';
+        ? 'px-3 py-1 text-sm gap-2'
+        : 'px-2.5 py-0.5 text-xs gap-2';
 
   return (
     <span
       data-testid="status-badge"
       data-level={num}
-      className={`inline-flex items-center rounded border font-medium tracking-tight ${style.bg} ${style.border} ${style.text} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center rounded bg-[#0F172A]/90 border font-medium tracking-tight ${style.border} ${style.text} ${sizeClasses} ${className}`}
     >
       <span className="relative flex h-2 w-2 shrink-0">
         {num === 4 && (
-          <span
-            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${style.dot}`}
-          />
+          <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${style.dot}`} />
         )}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${style.dot}`} />
       </span>
       <span className="font-semibold">{style.label}</span>
       {showCode && (
-        <span className="font-telemetry opacity-80 border-l border-current/25 pl-1.5">
+        <span className="font-telemetry text-slate-400 border-l border-slate-700 pl-1.5">
           {style.code}
         </span>
       )}
